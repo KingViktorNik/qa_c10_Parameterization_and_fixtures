@@ -29,14 +29,23 @@ def courier():
         json=courier_data,
     )
 
+    assert response.status_code == 201
+    
     # TODO: получите id созданного курьера.
     # Для этого используйте POST /api/v1/courier/login
     # с login и password из courier_data.
     #
     # login_response = requests.post(...)
     # courier_id = login_response.json()["id"]
+    login_response = requests.post(
+            f"{BASE_URL}/api/v1/courier/login", 
+            json=courier_data
+        )
 
-    courier_id = None
+    # courier_id = None
+    assert login_response.status_code == 200
+
+    courier_id = login_response.json()["id"]
 
     # TODO: передайте в тест данные, необходимые для авторизации.
     yield {
@@ -47,3 +56,6 @@ def courier():
 
     # TODO: после завершения теста удалите созданного курьера.
     # DELETE /api/v1/courier/{id}
+    courier_delete_response = requests.delete(f"{BASE_URL}/api/v1/courier/{courier_id}")
+
+    assert courier_delete_response.status_code in (200, 404)
